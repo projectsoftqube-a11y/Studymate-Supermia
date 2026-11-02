@@ -211,10 +211,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+/**
+ * Google Tag Manager container.
+ *
+ * Google's standard GTM snippet, not a bare `gtm.js` <script>: the loader's
+ * `gtm.start` push is what fires the container's page-view triggers, and
+ * without it tags set to "All Pages" never run. Any GA4 or ads tags are
+ * configured inside the container rather than added here.
+ */
+const GTM_ID = "GTM-5VQWCC4K";
+const gtmLoader = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        {/* As high in <head> as possible, as Google specifies. */}
+        <script dangerouslySetInnerHTML={{ __html: gtmLoader }} />
         <HeadContent />
         {/* Organisation / WebSite / SoftwareApplication graph. Rendered here
             rather than in a section component so it is present on every route
@@ -226,6 +239,16 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body>
+        {/* GTM's fallback for visitors without JavaScript, first in <body>. */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         {children}
         <Scripts />
       </body>
