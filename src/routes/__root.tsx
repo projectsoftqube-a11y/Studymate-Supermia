@@ -256,8 +256,34 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * SuperMIA chat widget.
+ *
+ * The same `window.botCode` and `data-bot-code` as SuperMIA's embed snippet,
+ * but injected after hydration instead of rendered into the server HTML: a
+ * third-party script then never competes with the first paint, and the DOM it
+ * adds can never collide with React hydrating the document. Guarded by id so a
+ * remount (or StrictMode's double effect in dev) cannot load it twice.
+ */
+const SUPERMIA_BOT_CODE = "4E3ZCHY";
+const SUPERMIA_WIDGET_ID = "supermia-widget";
+
+function useSuperMiaWidget() {
+  useEffect(() => {
+    if (document.getElementById(SUPERMIA_WIDGET_ID)) return;
+    (window as Window & { botCode?: string }).botCode = SUPERMIA_BOT_CODE;
+    const script = document.createElement("script");
+    script.id = SUPERMIA_WIDGET_ID;
+    script.src = "https://alpha.supermia.ai/builder.js";
+    script.async = true;
+    script.dataset.botCode = SUPERMIA_BOT_CODE;
+    document.body.appendChild(script);
+  }, []);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useSuperMiaWidget();
 
   return (
     <QueryClientProvider client={queryClient}>
